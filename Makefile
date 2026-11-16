@@ -39,6 +39,7 @@ install:
 	$(GNUINSTALL) -d $(SYSTEMBIN)
 	$(GNUINSTALL) -m 0755 tests/cpi_user.pl $(SYSTEMBIN)/cpi_user
 	$(GNUINSTALL) -m 0755 tests/cpi_db.pl $(SYSTEMBIN)/cpi_db
+	$(GNUINSTALL) -m 0755 tests/cpi_time.pl $(SYSTEMBIN)/cpi_time
 
 fresh:
 	@$(GIT) pull
