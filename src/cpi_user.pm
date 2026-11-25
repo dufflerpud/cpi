@@ -279,7 +279,7 @@ sub login
 	    }
 	else	# If we're here, we have a legitimate SID.
 	    {	# Check if it's not too old.
-	    print STDERR "CMC checking $cpi_vars::SIDDIR/$cpi_vars::SID.\n";
+	    print STDERR "Checking SID in $cpi_vars::SIDDIR/$cpi_vars::SID.\n";
 	    my( $st_ino, $st_dev, $st_mode, $st_nlink,
 		$st_uid, $st_gid, $st_rdev, $st_size, $st_atime, $st_mtime,
 		$st_ctime, $st_blksize, $st_blocks)
@@ -288,7 +288,6 @@ sub login
 	        { $msg="XL(User session has timed out.  Please identify yourself definitively again.)"; }
 	    else	# Wow a real live logged in user.  Read user info from
 		{	# SID file.
-		print STDERR "Reading SID...\n";
 		&read_sid();
 		print STDERR "REALUSER=$cpi_vars::REALUSER, USER=$cpi_vars::USER, LANG=$cpi_vars::LANG\n";
 		if( defined($cpi_vars::FORM{switchuser})
