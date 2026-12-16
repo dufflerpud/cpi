@@ -617,7 +617,9 @@ sub matching_users
 	    push(@ret,$u) if( $found );
 	    }
 	}
-    return sort @ret;
+    return undef if( ! @ret );
+    @ret = sort @ret;
+    return ( wantarray ? @ret : $ret[0] );
     }
 
 #########################################################################
