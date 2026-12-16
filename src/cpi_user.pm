@@ -40,7 +40,7 @@ our @ISA = qw /Exporter/;
 #@ISA = qw( Exporter AutoLoader );
 ##use vars qw ( @ISA @EXPORT );
 our @EXPORT_OK = qw( );
-our @EXPORT = qw( all_prog_users all_users
+our @EXPORT = qw( all_prog_users all_users matching_users
  can can_cgroup can_cuser can_suser can_use can_admin
  check_com_field group_to_name
  groups groups_of_user handle_invitations in_group invite
@@ -590,6 +590,32 @@ sub all_users
     foreach my $u ( &dbget($cpi_vars::ACCOUNTDB,"users") )
 	{
 	&dbget($cpi_vars::ACCOUNTDB,"users",$u,"inuse") && push(@ret,$u);
+	}
+    return sort @ret;
+    }
+
+#########################################################################
+#	Returns list of all non deleted users matching parameters.	#
+#########################################################################
+sub matching_users
+    {
+    my( %params ) = @_;
+    my @ret = ();
+    foreach my $u ( &dbget($cpi_vars::ACCOUNTDB,"users") )
+	{
+	if( &dbget($cpi_vars::ACCOUNTDB,"users",$u,"inuse") )
+	    {
+	    my $found = 1;
+	    foreach my $p ( keys %params )
+	        {
+		my $v0 = &dbget($cpi_vars::ACCOUNTDB,"users",$u,$p);
+		$v0 = "" if( ! defined($v0) );
+		my $v1 = $params{p};
+		$v1 = "" if( ! defined($v1) );
+		$found = 0 if( $v0 ne $v1 );
+		}
+	    push(@ret,$u) if( $found );
+	    }
 	}
     return sort @ret;
     }
