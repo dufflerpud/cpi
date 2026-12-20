@@ -597,25 +597,44 @@ sub all_users
 #########################################################################
 #	Returns list of all non deleted users matching parameters.	#
 #########################################################################
+my %matching_users_cache;
+my @matching_users_list;
 sub matching_users
     {
     my( %params ) = @_;
-    my @ret = ();
-    foreach my $u ( &dbget($cpi_vars::ACCOUNTDB,"users") )
-	{
-	if( &dbget($cpi_vars::ACCOUNTDB,"users",$u,"inuse") )
+    if( grep( ! $matching_users_cache{$_}, keys %params ) )
+        {
+	&dbopen( $cpi_vars::ACCOUNTDB );
+	@matching_users_list =
+	    sort
+		grep( &dbget($cpi_vars::ACCOUNTDB,"users",$_,"inuse"),
+		    &dbget($cpi_vars::ACCOUNTDB,"users") );
+	foreach my $u ( @matching_users_list )
 	    {
-	    my $found = 1;
 	    foreach my $p ( keys %params )
-	        {
+		{
 		my $v0 = &dbget($cpi_vars::ACCOUNTDB,"users",$u,$p);
-		$v0 = "" if( ! defined($v0) );
-		my $v1 = $params{p};
-		$v1 = "" if( ! defined($v1) );
-		$found = 0 if( $v0 ne $v1 );
+		$matching_users_cache{$p}{$u}{$v0} = 1
+		    if( defined($v0) );
 		}
-	    push(@ret,$u) if( $found );
 	    }
+	&dbpop( $cpi_vars::ACCOUNTDB );
+	}
+
+    my @ret = ();
+    foreach my $u ( @matching_users_list )
+	{
+	my $found_mismatch = 0;
+	foreach my $p ( keys %params )
+	    {
+	    my $v1 = ( defined( $params{$p} ? $params{p} : "" ) );
+	    if( ! defined( $matching_users_cache{$p}{$u}{$v1} ) )
+	        {
+		$found_mismatch=1;
+		last;
+		}
+	    }
+	push( @ret, $u ) if( ! $found_mismatch );
 	}
     return undef if( ! @ret );
     @ret = sort @ret;
