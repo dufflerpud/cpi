@@ -127,7 +127,7 @@ sub sendmail
         die("Cannot run $cpi_vars::SENDMAIL:  $!");
     print OUT $mime_msg->as_string;
     close( OUT );
-    &write_file( "/tmp/outgoing", $mime_msg->as_string );
+    #&write_file( "/tmp/outgoing", $mime_msg->as_string );
     #&write_file( "/mytmp/outgoing", $mime_msg->as_string );
     }
 
