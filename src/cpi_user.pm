@@ -50,7 +50,7 @@ use lib ".";
 
 use cpi_cgi qw( CGIheader );
 use cpi_compress_integer qw( compress_integer );
-use cpi_db qw( dbadd dbarr dbdel dbget dbpop dbput dbwrite dbisin );
+use cpi_db qw( dbadd dbarr dbdel dbget dbpop dbput dbwrite dbread dbisin );
 use cpi_file qw( cleanup autopsy files_in read_lines write_file
  write_lines );
 use cpi_trace qw( stack_trace );
@@ -604,7 +604,7 @@ sub matching_users
     my( %params ) = @_;
     if( grep( ! $matching_users_cache{$_}, keys %params ) )
         {
-	&dbopen( $cpi_vars::ACCOUNTDB );
+	&dbread( $cpi_vars::ACCOUNTDB );
 	@matching_users_list =
 	    sort
 		grep( &dbget($cpi_vars::ACCOUNTDB,"users",$_,"inuse"),
@@ -627,7 +627,7 @@ sub matching_users
 	my $found_mismatch = 0;
 	foreach my $p ( keys %params )
 	    {
-	    my $v1 = ( defined( $params{$p} ? $params{p} : "" ) );
+	    my $v1 = ( defined( $params{$p} ) ? $params{$p} : "" );
 	    if( ! defined( $matching_users_cache{$p}{$u}{$v1} ) )
 	        {
 		$found_mismatch=1;
@@ -636,6 +636,7 @@ sub matching_users
 	    }
 	push( @ret, $u ) if( ! $found_mismatch );
 	}
+    #print STDERR __LINE__, ":  Returning [",join(",",@ret),"]\n";
     return undef if( ! @ret );
     @ret = sort @ret;
     return ( wantarray ? @ret : $ret[0] );
